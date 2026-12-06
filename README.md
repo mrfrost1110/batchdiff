@@ -7,7 +7,7 @@ Compare two JSONL files by record `id` and print field-level changes locally. Bu
 Requires Rust 1.85+ (edition 2024).
 
 ```bash
-cargo install --git https://github.com/mrfrost1110/batchdiff
+cargo install batchdiff
 ```
 
 Or clone and run with the included fixtures:
