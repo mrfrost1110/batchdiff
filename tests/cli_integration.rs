@@ -13,8 +13,7 @@ struct TempFile {
 impl TempFile {
     fn new(name: &str, content: &str) -> Self {
         let seq = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let dir =
-            std::env::temp_dir().join(format!("ai-output-diff-test-{}-{seq}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("batchdiff-test-{}-{seq}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join(name);
         fs::write(&path, content).unwrap();
@@ -33,7 +32,7 @@ impl Drop for TempFile {
 }
 
 fn bin_path() -> &'static str {
-    env!("CARGO_BIN_EXE_ai-output-diff")
+    env!("CARGO_BIN_EXE_batchdiff")
 }
 
 fn manifest_path(relative: &str) -> PathBuf {
@@ -124,14 +123,14 @@ fn supports_help_and_version_flags() {
     assert!(
         String::from_utf8(help.stdout)
             .unwrap()
-            .contains("Usage: ai-output-diff")
+            .contains("Usage: batchdiff")
     );
 
     let version = Command::new(bin_path()).arg("--version").output().unwrap();
     assert_eq!(version.status.code(), Some(0));
     assert_eq!(
         String::from_utf8(version.stdout).unwrap(),
-        "ai-output-diff 0.1.0\n"
+        "batchdiff 0.1.0\n"
     );
 }
 

@@ -2,7 +2,7 @@ use std::env;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use ai_output_diff::{
+use batchdiff::{
     DiffApp, DiffError, FieldFilter, JsonlBatchLoader, MarkdownFormatter, RecordComparator,
     TerminalFormatter,
 };
@@ -42,7 +42,7 @@ enum CliCommand {
 }
 
 impl CliCommand {
-    const USAGE: &'static str = "Usage: ai-output-diff <baseline.jsonl> <candidate.jsonl> [OPTIONS]\n\n\
+    const USAGE: &'static str = "Usage: batchdiff <baseline.jsonl> <candidate.jsonl> [OPTIONS]\n\n\
 Options:\n\
   --field <path>      Compare only the given field or nested pointer (repeatable)\n\
   --ignore <path>     Ignore the given field or nested pointer (repeatable)\n\

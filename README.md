@@ -1,16 +1,26 @@
-# ai-output-diff
+# batchdiff — Local JSONL Diff CLI for AI & LLM Outputs
 
-Compare two saved JSONL batches of AI extraction outputs by `id` locally—without re-running the model—and see exactly which fields changed before release.
+Fast local Rust CLI to compare two saved JSONL batches of AI/LLM extraction outputs by `id`—without re-running models—and spot field-level prompt regressions before release.
 
-## Why
+## Why batchdiff
 
-Schema validators confirm JSON shape, and eval runners execute prompts end-to-end. When you already exported two JSONL batches (before and after a prompt or model change), you often just need a deterministic record-by-record diff by `id` that catches changed fields, added IDs, removed IDs, duplicate IDs, and broken JSON lines.
+Schema validators check output shape, and eval frameworks execute prompts end-to-end. When you already exported two JSONL batches (before and after a prompt, model, or pipeline change), `batchdiff` gives you a deterministic record-by-record diff by `id` that catches changed nested fields, added IDs, removed IDs, duplicate IDs, and malformed JSON lines.
 
 ## Quick start
 
 Requires [Rust](https://www.rust-lang.org/tools/install) (Edition 2024 / Rust 1.85+).
 
+Install directly from GitHub:
+
 ```bash
+cargo install --git https://github.com/mrfrost1110/batchdiff
+```
+
+Or clone and run against the included synthetic fixtures:
+
+```bash
+git clone https://github.com/mrfrost1110/batchdiff.git
+cd batchdiff
 cargo run -- fixtures/baseline.jsonl fixtures/candidate.jsonl
 ```
 
@@ -39,7 +49,7 @@ Summary | 1 changed, 1 unchanged, 1 added
 ## Usage
 
 ```bash
-ai-output-diff <baseline.jsonl> <candidate.jsonl> [OPTIONS]
+batchdiff <baseline.jsonl> <candidate.jsonl> [OPTIONS]
 ```
 
 Options:
@@ -50,10 +60,10 @@ Options:
 - `-h, --help`: Print usage information.
 - `-V, --version`: Print version.
 
-Example Markdown output:
+Example Markdown output for PR reviews:
 
 ```bash
-ai-output-diff fixtures/baseline.jsonl fixtures/candidate.jsonl --format markdown
+batchdiff fixtures/baseline.jsonl fixtures/candidate.jsonl --format markdown
 ```
 
 ```markdown
@@ -78,26 +88,15 @@ ai-output-diff fixtures/baseline.jsonl fixtures/candidate.jsonl --format markdow
 | `1` | File or I/O error while reading input. |
 | `2` | Invalid CLI arguments or invalid JSONL input (malformed JSON, non-object row, missing/invalid `id`, or duplicate `id`). |
 
-## Install and build
-
-```bash
-cargo install --path .
-```
-
-Or build a standalone release binary:
-
-```bash
-cargo build --release
-./target/release/ai-output-diff fixtures/baseline.jsonl fixtures/candidate.jsonl
-```
-
-Run tests:
+## Build and test
 
 ```bash
 cargo test
+cargo build --release
+./target/release/batchdiff fixtures/baseline.jsonl fixtures/candidate.jsonl
 ```
 
-## How this compares to existing tools
+## How batchdiff compares to existing tools
 
 - **[Promptfoo](https://www.promptfoo.dev/docs/guides/evaluate-json/)**: Full prompt evaluation runner with JSON assertions; great when executing prompts, heavier when you only want to diff two already-saved JSONL files locally.
 - **[Ajv](https://github.com/ajv-validator/ajv)**: Fast JSON Schema validator; checks whether each record matches a schema, not how field values drifted between two batches.
