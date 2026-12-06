@@ -6,9 +6,12 @@ pub mod record;
 
 use std::path::Path;
 
-pub use diff::{BatchComparator, DiffReport, DiffStatus, DiffSummary, FieldComparator, RecordDiff};
+pub use diff::{
+    BatchComparator, DiffReport, DiffStatus, DiffSummary, FieldChange, FieldFilter, FieldSnapshot,
+    RecordComparator, RecordDiff,
+};
 pub use error::DiffError;
-pub use formatter::{ReportFormatter, TerminalFormatter};
+pub use formatter::{MarkdownFormatter, ReportFormatter, TerminalFormatter};
 pub use loader::{BatchLoader, JsonlBatchLoader};
 pub use record::{Batch, Record};
 

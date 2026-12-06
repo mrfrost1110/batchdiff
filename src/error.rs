@@ -52,33 +52,30 @@ impl fmt::Display for DiffError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Io { path, source } => {
-                write!(f, "gagal membaca '{}': {source}", path.display())
+                write!(f, "failed to read '{}': {source}", path.display())
             }
             Self::InvalidJson {
                 source_name,
                 line,
                 message,
-            } => write!(f, "{source_name}:{line}: JSON tidak valid: {message}"),
+            } => write!(f, "{source_name}:{line}: invalid JSON: {message}"),
             Self::NonObjectRecord { source_name, line } => {
-                write!(
-                    f,
-                    "{source_name}:{line}: setiap baris harus berupa objek JSON"
-                )
+                write!(f, "{source_name}:{line}: each line must be a JSON object")
             }
             Self::MissingId { source_name, line } => {
-                write!(f, "{source_name}:{line}: field 'id' tidak ditemukan")
+                write!(f, "{source_name}:{line}: missing 'id' field")
             }
             Self::InvalidId { source_name, line } => {
                 write!(
                     f,
-                    "{source_name}:{line}: field 'id' harus berupa string tidak kosong"
+                    "{source_name}:{line}: 'id' field must be a non-empty string"
                 )
             }
             Self::DuplicateId {
                 source_name,
                 line,
                 id,
-            } => write!(f, "{source_name}:{line}: id duplikat '{id}'"),
+            } => write!(f, "{source_name}:{line}: duplicate id '{id}'"),
             Self::Usage(message) => write!(f, "{message}"),
         }
     }

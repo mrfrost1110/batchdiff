@@ -58,12 +58,48 @@ fn matches_fixture_expected_output() {
 }
 
 #[test]
+fn supports_markdown_output_and_ignore_filter() {
+    let baseline = TempFile::new(
+        "base.jsonl",
+        "{\"id\":\"T-01\",\"priority\":\"high\",\"meta\":{\"ts\":1,\"score\":0.8}}\n\
+         {\"id\":\"T-02\",\"priority\":\"low\",\"meta\":{\"ts\":1,\"score\":0.9}}\n",
+    );
+    let candidate = TempFile::new(
+        "cand.jsonl",
+        "{\"id\":\"T-01\",\"priority\":\"low\",\"meta\":{\"ts\":2,\"score\":0.8}}\n\
+         {\"id\":\"T-02\",\"priority\":\"low\",\"meta\":{\"ts\":9,\"score\":0.9}}\n",
+    );
+
+    let output = Command::new(bin_path())
+        .arg(baseline.path())
+        .arg(candidate.path())
+        .args(["--ignore", "meta/ts", "--format", "markdown"])
+        .output()
+        .unwrap();
+
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8(output.stdout).unwrap(),
+        "| ID | Field | Before | After | Status |\n\
+         |---|---|---|---|---|\n\
+         | `T-01` | `/priority` | `high` | `low` | changed |\n\
+         | `T-02` | - | - | - | unchanged |\n\
+         \n\
+         **Summary:** 1 changed, 1 unchanged\n"
+    );
+}
+
+#[test]
 fn handles_removed_and_custom_field() {
     let baseline = TempFile::new(
         "base.jsonl",
-        "{\"id\":\"T-01\",\"severity\":\"p1\"}\n{\"id\":\"T-02\",\"severity\":\"p2\"}\n",
+        "{\"id\":\"T-01\",\"severity\":\"p1\",\"note\":\"old\"}\n\
+         {\"id\":\"T-02\",\"severity\":\"p2\",\"note\":\"gone\"}\n",
     );
-    let candidate = TempFile::new("cand.jsonl", "{\"id\":\"T-01\",\"severity\":\"p0\"}\n");
+    let candidate = TempFile::new(
+        "cand.jsonl",
+        "{\"id\":\"T-01\",\"severity\":\"p0\",\"note\":\"changed\"}\n",
+    );
 
     let output = Command::new(bin_path())
         .arg(baseline.path())
@@ -75,9 +111,27 @@ fn handles_removed_and_custom_field() {
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(
         String::from_utf8(output.stdout).unwrap(),
-        "T-01 | /severity | p1 → p0 | berubah\n\
-         T-02 | /severity | p2 | hilang\n\
-         Ringkasan | 1 berubah, 0 sama, 1 hilang\n"
+        "T-01 | /severity | p1 → p0 | changed\n\
+         T-02 | /severity | p2 | removed\n\
+         Summary | 1 changed, 0 unchanged, 1 removed\n"
+    );
+}
+
+#[test]
+fn supports_help_and_version_flags() {
+    let help = Command::new(bin_path()).arg("--help").output().unwrap();
+    assert_eq!(help.status.code(), Some(0));
+    assert!(
+        String::from_utf8(help.stdout)
+            .unwrap()
+            .contains("Usage: ai-output-diff")
+    );
+
+    let version = Command::new(bin_path()).arg("--version").output().unwrap();
+    assert_eq!(version.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8(version.stdout).unwrap(),
+        "ai-output-diff 0.1.0\n"
     );
 }
 
@@ -98,7 +152,7 @@ fn exits_with_code_2_on_duplicate_id() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(stderr.contains("id duplikat 'T-01'"));
+    assert!(stderr.contains("duplicate id 'T-01'"));
 }
 
 #[test]
@@ -115,7 +169,7 @@ fn exits_with_code_2_on_malformed_json() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(stderr.contains("JSON tidak valid"));
+    assert!(stderr.contains("invalid JSON"));
 }
 
 #[test]
@@ -132,7 +186,7 @@ fn exits_with_code_2_on_missing_id() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(stderr.contains("field 'id' tidak ditemukan"));
+    assert!(stderr.contains("missing 'id' field"));
 }
 
 #[test]
@@ -149,7 +203,7 @@ fn exits_with_code_1_on_missing_file() {
     assert_eq!(output.status.code(), Some(1));
     assert!(output.stdout.is_empty());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(stderr.contains("gagal membaca"));
+    assert!(stderr.contains("failed to read"));
 }
 
 #[test]
@@ -159,5 +213,5 @@ fn exits_with_code_2_on_invalid_usage() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
     let stderr = String::from_utf8(output.stderr).unwrap();
-    assert!(stderr.contains("Penggunaan:"));
+    assert!(stderr.contains("Usage:"));
 }

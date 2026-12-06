@@ -66,6 +66,11 @@ impl Record {
     pub fn field(&self, name: &str) -> Option<&Value> {
         self.fields.get(name)
     }
+
+    #[must_use]
+    pub fn fields(&self) -> &Map<String, Value> {
+        &self.fields
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
