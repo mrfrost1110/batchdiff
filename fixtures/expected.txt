@@ -1,0 +1,4 @@
+T-01 | /priority | high → low | berubah
+T-02 | tidak berubah
+T-03 | /priority | medium | baru
+Ringkasan | 1 berubah, 1 sama, 1 baru
