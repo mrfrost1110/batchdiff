@@ -1,4 +1,4 @@
-T-01 | /priority | high → low | changed
+T-01 | /priority | "high" → "low" | changed
 T-02 | unchanged
-T-03 | /priority | medium | added
+T-03 | /priority | "medium" | added
 Summary | 1 changed, 1 unchanged, 1 added

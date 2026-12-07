@@ -81,7 +81,7 @@ fn supports_markdown_output_and_ignore_filter() {
         String::from_utf8(output.stdout).unwrap(),
         "| ID | Field | Before | After | Status |\n\
          |---|---|---|---|---|\n\
-         | `T-01` | `/priority` | `high` | `low` | changed |\n\
+         | `T-01` | `/priority` | `\"high\"` | `\"low\"` | changed |\n\
          | `T-02` | - | - | - | unchanged |\n\
          \n\
          **Summary:** 1 changed, 1 unchanged\n"
@@ -110,8 +110,8 @@ fn handles_removed_and_custom_field() {
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(
         String::from_utf8(output.stdout).unwrap(),
-        "T-01 | /severity | p1 → p0 | changed\n\
-         T-02 | /severity | p2 | removed\n\
+        "T-01 | /severity | \"p1\" → \"p0\" | changed\n\
+         T-02 | /severity | \"p2\" | removed\n\
          Summary | 1 changed, 0 unchanged, 1 removed\n"
     );
 }
