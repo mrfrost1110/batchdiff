@@ -9,7 +9,7 @@ pub trait ReportFormatter {
     fn format(&self, report: &DiffReport) -> String;
 }
 
-fn escape_control(raw: &str) -> Cow<'_, str> {
+pub(crate) fn escape_control(raw: &str) -> Cow<'_, str> {
     if !raw.chars().any(char::is_control) {
         return Cow::Borrowed(raw);
     }

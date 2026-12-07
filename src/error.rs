@@ -3,6 +3,8 @@ use std::fmt;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use crate::formatter::escape_control;
+
 #[derive(Debug)]
 pub enum DiffError {
     Io {
@@ -75,7 +77,11 @@ impl fmt::Display for DiffError {
                 source_name,
                 line,
                 id,
-            } => write!(f, "{source_name}:{line}: duplicate id '{id}'"),
+            } => write!(
+                f,
+                "{source_name}:{line}: duplicate id '{}'",
+                escape_control(id)
+            ),
             Self::Usage(message) => write!(f, "{message}"),
         }
     }

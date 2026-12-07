@@ -499,3 +499,23 @@ fn readme_examples_match_real_output() {
         "README markdown example is stale:\n{markdown}"
     );
 }
+
+#[test]
+fn escapes_control_characters_in_duplicate_id_errors() {
+    let dup = TempFile::new(
+        "dup.jsonl",
+        "{\"id\":\"\\u001b[31mT\\n1\"}\n{\"id\":\"\\u001b[31mT\\n1\"}\n",
+    );
+    let out = run(&[dup.path_str(), &fixture("candidate.jsonl")]);
+    let message = stderr(&out);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(
+        message.contains("dup.jsonl:2: duplicate id '\\u001b[31mT\\u000a1'"),
+        "{message:?}"
+    );
+    assert_eq!(message.lines().count(), 1, "{message:?}");
+    assert!(
+        !message.chars().any(|c| c.is_control() && c != '\n'),
+        "{message:?}"
+    );
+}
