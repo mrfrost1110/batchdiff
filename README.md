@@ -38,9 +38,9 @@ cargo run -- fixtures/baseline.jsonl fixtures/candidate.jsonl
 Output:
 
 ```text
-T-01 | /priority | high → low | changed
+T-01 | /priority | "high" → "low" | changed
 T-02 | unchanged
-T-03 | /priority | medium | added
+T-03 | /priority | "medium" | added
 Summary | 1 changed, 1 unchanged, 1 added
 ```
 
@@ -63,9 +63,9 @@ Markdown table output (`batchdiff fixtures/baseline.jsonl fixtures/candidate.jso
 ```markdown
 | ID | Field | Before | After | Status |
 |---|---|---|---|---|
-| `T-01` | `/priority` | `high` | `low` | changed |
+| `T-01` | `/priority` | `"high"` | `"low"` | changed |
 | `T-02` | - | - | - | unchanged |
-| `T-03` | `/priority` | - | `medium` | added |
+| `T-03` | `/priority` | - | `"medium"` | added |
 
 **Summary:** 1 changed, 1 unchanged, 1 added
 ```
@@ -76,9 +76,19 @@ Each non-blank line must be a JSON object with a non-empty string `id`, and IDs 
 
 | Exit code | Meaning |
 |---|---|
-| `0` | Comparison finished, or `--help`/`--version` printed. |
+| `0` | Comparison finished, `--help`/`--version` printed, or the output pipe was closed early (for example by `head`). |
 | `1` | File or I/O error. |
-| `2` | Invalid arguments or invalid JSONL input (malformed JSON, non-object line, missing/invalid `id`, or duplicate `id`). |
+| `2` | Invalid arguments or invalid JSONL input (malformed JSON, invalid UTF-8, non-object line, missing/invalid `id`, or duplicate `id`). |
+
+## Comparison rules
+
+- Values are printed as JSON, so a number that became a string shows as `1 → "1"`. `<missing>` means the field does not exist in that file.
+- `null` is a value, so `null → <missing>` counts as a change.
+- Arrays are compared as whole values, so reordered items count as a change.
+- `1` and `1.0` are different JSON numbers and count as a change.
+- IDs must match exactly, including case and spaces. Output is sorted by ID as text, so `T-10` comes before `T-2`.
+- A UTF-8 byte order mark (BOM) at the start of a line is ignored.
+- Integers beyond 64 bits and decimals beyond 64-bit float precision are compared as floating-point numbers, so two different large numbers can show as unchanged.
 
 ## Related tools
 

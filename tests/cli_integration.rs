@@ -483,3 +483,19 @@ fn exits_with_code_2_on_invalid_candidate_lines() {
         assert!(stderr(&out).contains(message), "{name}: {}", stderr(&out));
     }
 }
+
+#[test]
+fn readme_examples_match_real_output() {
+    let readme = fs::read_to_string(manifest_path("README.md")).unwrap();
+    let (base, cand) = (fixture("baseline.jsonl"), fixture("candidate.jsonl"));
+    let text = stdout(&run(&[&base, &cand]));
+    let markdown = stdout(&run(&[&base, &cand, "--format", "markdown"]));
+    assert!(
+        readme.contains(&format!("```text\n{text}```")),
+        "README text example is stale:\n{text}"
+    );
+    assert!(
+        readme.contains(&format!("```markdown\n{markdown}```")),
+        "README markdown example is stale:\n{markdown}"
+    );
+}
