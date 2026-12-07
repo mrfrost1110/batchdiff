@@ -1,4 +1,5 @@
 use std::env;
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -177,12 +178,24 @@ where
     }
 }
 
+fn write_stdout(output: &str) -> ExitCode {
+    let mut stdout = io::stdout().lock();
+    let result = stdout
+        .write_all(output.as_bytes())
+        .and_then(|()| stdout.flush());
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(err) if err.kind() == io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
+        Err(err) => {
+            eprintln!("failed to write output: {err}");
+            ExitCode::from(1)
+        }
+    }
+}
+
 fn main() -> ExitCode {
     match run_cli(env::args().skip(1)) {
-        Ok(output) => {
-            print!("{output}");
-            ExitCode::SUCCESS
-        }
+        Ok(output) => write_stdout(&output),
         Err(err) => {
             eprintln!("{err}");
             err.exit_code()

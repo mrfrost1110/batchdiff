@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -213,4 +213,32 @@ fn exits_with_code_2_on_invalid_usage() {
     assert!(output.stdout.is_empty());
     let stderr = String::from_utf8(output.stderr).unwrap();
     assert!(stderr.contains("Usage:"));
+}
+
+#[test]
+fn exits_quietly_when_stdout_is_closed_early() {
+    let mut baseline_rows = String::new();
+    for i in 0..5000 {
+        baseline_rows.push_str(&format!("{{\"id\":\"R-{i:05}\",\"p\":\"a\"}}\n"));
+    }
+    let candidate_rows = baseline_rows.replace("\"a\"", "\"b\"");
+    let baseline = TempFile::new("base.jsonl", &baseline_rows);
+    let candidate = TempFile::new("cand.jsonl", &candidate_rows);
+
+    let mut child = Command::new(bin_path())
+        .arg(baseline.path())
+        .arg(candidate.path())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    drop(child.stdout.take());
+    let output = child.wait_with_output().unwrap();
+
+    assert_eq!(output.status.code(), Some(0));
+    assert!(
+        output.stderr.is_empty(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
