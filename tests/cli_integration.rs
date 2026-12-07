@@ -519,3 +519,14 @@ fn escapes_control_characters_in_duplicate_id_errors() {
         "{message:?}"
     );
 }
+
+#[test]
+fn readme_states_the_declared_rust_version() {
+    let readme = fs::read_to_string(manifest_path("README.md")).unwrap();
+    let declared = env!("CARGO_PKG_RUST_VERSION");
+    assert!(!declared.is_empty(), "Cargo.toml has no rust-version");
+    assert!(
+        readme.contains(&format!("Requires Rust {declared}+")),
+        "README does not state Rust {declared}+"
+    );
+}

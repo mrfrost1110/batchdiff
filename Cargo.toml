@@ -2,6 +2,7 @@
 name = "batchdiff"
 version = "0.1.1"
 edition = "2024"
+rust-version = "1.88"
 description = "Local Rust CLI to diff two saved JSONL batches of AI/LLM outputs by record ID"
 license = "MIT"
 repository = "https://github.com/mrfrost1110/batchdiff"

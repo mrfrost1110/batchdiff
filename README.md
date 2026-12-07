@@ -4,7 +4,7 @@ Compare two JSONL files by record `id` and print field-level changes locally. Bu
 
 ## Install
 
-Requires Rust 1.85+ (edition 2024).
+Requires Rust 1.88+ (edition 2024).
 
 ```bash
 cargo install batchdiff
